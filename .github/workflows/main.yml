@@ -1,0 +1,87 @@
+name: MOG Windows x64 Build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Set version
+        shell: pwsh
+        run: |
+          $version = "1.0.0"
+          if ($env:GITHUB_REF_TYPE -eq "tag") {
+            $version = $env:GITHUB_REF_NAME.TrimStart("v")
+          }
+          if ($version -notmatch '^\d+\.\d+\.\d+$') {
+            throw "Invalid version: $version"
+          }
+          "MOG_VERSION=$version" >> $env:GITHUB_ENV
+
+      - name: Install Inno Setup
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (!(Test-Path $iscc)) {
+            choco install innosetup -y --no-progress
+            if ($LASTEXITCODE -ne 0) {
+              throw "Inno Setup installation failed"
+            }
+          }
+
+      - name: Build and package MOG
+        shell: pwsh
+        working-directory: windows
+        run: |
+          New-Item -ItemType Directory -Force dist | Out-Null
+          ./build.ps1 -Version $env:MOG_VERSION
+
+      - name: Verify output files
+        shell: pwsh
+        run: |
+          $files = @(
+            "windows/publish/MOG.exe",
+            "windows/publish/MOG.Watchdog.exe",
+            "windows/dist/MOG-Setup-$env:MOG_VERSION.exe",
+            "windows/dist/MOG-portable-$env:MOG_VERSION.zip"
+          )
+          foreach ($file in $files) {
+            if (!(Test-Path $file)) {
+              throw "Missing file: $file"
+            }
+          }
+
+      - name: Upload Windows packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: MOG-Windows-x64
+          path: |
+            windows/dist/MOG-Setup-*.exe
+            windows/dist/MOG-portable-*.zip
+          if-no-files-found: error
+          compression-level: 0
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            windows/dist/MOG-Setup-*.exe
+            windows/dist/MOG-portable-*.zip
+          generate_release_notes: true
