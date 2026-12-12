@@ -1,0 +1,20 @@
+<Application x:Class="MOG.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:MOG.Controls"
+             ShutdownMode="OnExplicitShutdown">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Themes/Templates.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+            <c:EqualsConverter x:Key="Eq"/>
+            <c:EqMultiConverter x:Key="EqMulti"/>
+            <c:NotEmptyToVisibility x:Key="NotEmpty"/>
+            <c:NullToVisibility x:Key="NotNull"/>
+            <c:InverseBoolToVisibility x:Key="InvBool"/>
+            <c:PercentToWidthConverter x:Key="PctWidth"/>
+            <BooleanToVisibilityConverter x:Key="BoolVis"/>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

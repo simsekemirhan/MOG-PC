@@ -1,0 +1,30 @@
+<Window x:Class="MOG.Views.AltTabWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:v="clr-namespace:MOG.Views"
+        Title="MOG Alt+Tab" WindowStyle="None" ResizeMode="NoResize" ShowInTaskbar="False" Topmost="True" ShowActivated="False"
+        SizeToContent="WidthAndHeight" Background="{DynamicResource PanelSolidBrush}" UseLayoutRounding="True">
+    <Border x:Name="Root" BorderBrush="{DynamicResource BorderBrushSoft}" BorderThickness="1" Padding="18,14,18,18" RenderTransformOrigin="0.5,0.5">
+        <Border.RenderTransform><ScaleTransform x:Name="Scale" ScaleX="0.97" ScaleY="0.97"/></Border.RenderTransform>
+        <StackPanel>
+            <Grid Margin="2,0,2,12">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="Alt + Tab" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center"/>
+                    <Rectangle Width="1" Height="16" Fill="{DynamicResource BorderBrushSoft}" Margin="12,0"/>
+                    <TextBlock x:Name="CountText" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                </StackPanel>
+                <Button HorizontalAlignment="Right" Style="{StaticResource FlatButton}" Padding="10,4" Click="Standard_Click" ToolTip="MOG Alt+Tab'ı kapatıp Windows'un kendi Alt+Tab'ına dön">
+                    <TextBlock Text="Standart Windows Alt+Tab" FontSize="11.5" Style="{StaticResource Muted}"/>
+                </Button>
+            </Grid>
+            <ItemsControl x:Name="List">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <v:WindowCard Margin="4" MouseLeftButtonUp="Card_Click" MouseEnter="Card_Enter"/>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+    </Border>
+</Window>

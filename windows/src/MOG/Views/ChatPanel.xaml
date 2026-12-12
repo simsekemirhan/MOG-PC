@@ -1,0 +1,95 @@
+<UserControl x:Class="MOG.Views.ChatPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Border Style="{StaticResource Panel}" Padding="14">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- Başlık -->
+            <Grid Margin="0,0,0,10">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                <TextBlock Text="✦" FontSize="26" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center" FontFamily="Segoe UI Symbol"/>
+                <TextBlock Grid.Column="1" Text="Gemini" FontSize="17" FontWeight="SemiBold" VerticalAlignment="Center" Margin="10,0,12,0"/>
+                <StackPanel Grid.Column="2" Orientation="Horizontal">
+                    <ComboBox x:Name="ModelBox" Width="158" ItemsSource="{Binding Models}" DisplayMemberPath="DisplayName" SelectedValuePath="Id" SelectedValue="{Binding SelectedModel, Mode=TwoWay}"
+                              Visibility="{Binding HasKey, Converter={StaticResource BoolVis}}" FontSize="12"/>
+                    <Button Style="{StaticResource IconButton}" Command="{Binding ClearCommand}" ToolTip="Sohbeti temizle" Margin="4,0,0,0"><TextBlock Style="{StaticResource Glyph}" Text="&#xE74D;" FontSize="13"/></Button>
+                </StackPanel>
+            </Grid>
+
+            <!-- Anahtar kurulum kartı -->
+            <Border Grid.Row="1" Visibility="{Binding HasKey, Converter={StaticResource InvBool}}" Background="{DynamicResource CardBrush}" CornerRadius="12" Padding="14" VerticalAlignment="Top">
+                <StackPanel>
+                    <TextBlock Text="Gemini'yi etkinleştir" FontWeight="SemiBold" FontSize="14"/>
+                    <TextBlock TextWrapping="Wrap" FontSize="12" Margin="0,6,0,10" Style="{StaticResource Muted}"
+                               Text="Google AI Studio API anahtarınızı girin (AIza… veya AQ.…). Anahtar Windows DPAPI ile şifrelenerek yalnızca bu kullanıcı hesabında saklanır."/>
+                    <PasswordBox x:Name="KeyBox" Padding="10,8" Background="{DynamicResource CardBrush}" Foreground="{DynamicResource TextBrush}" BorderBrush="{DynamicResource BorderBrushSoft}" CaretBrush="White"/>
+                    <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                        <Button Style="{StaticResource AccentButton}" Content="Kaydet ve doğrula" Click="SaveKey_Click"/>
+                        <Button Style="{StaticResource FlatButton}" Margin="8,0,0,0" Click="GetKey_Click"><TextBlock Text="Ücretsiz anahtar al ↗" FontSize="12" Foreground="{DynamicResource AccentBrush}"/></Button>
+                    </StackPanel>
+                    <TextBlock Text="{Binding KeyMessage}" TextWrapping="Wrap" FontSize="11.5" Margin="0,8,0,0" Style="{StaticResource Muted}"/>
+                </StackPanel>
+            </Border>
+
+            <!-- Mesajlar -->
+            <ScrollViewer x:Name="Scroll" Grid.Row="1" VerticalScrollBarVisibility="Auto" Visibility="{Binding HasKey, Converter={StaticResource BoolVis}}">
+                <StackPanel>
+                    <TextBlock Text="Bilgisayarınla ilgili soru sor: oyunlarım, en büyük dosyalar, proje sürümleri… Dosya taşıma/adlandırma gibi işlemler onayınla yapılır ve geri alınabilir."
+                               TextWrapping="Wrap" FontSize="12" Style="{StaticResource Muted}" Margin="2,0,2,10" Visibility="{Binding Messages.Count, Converter={StaticResource InvZeroVis}}"/>
+                    <ItemsControl ItemsSource="{Binding Messages}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Margin="0,0,0,8" Padding="12,9" CornerRadius="14" MaxWidth="320" TextBlock.FontSize="13">
+                                    <Border.Style>
+                                        <Style TargetType="Border">
+                                            <Setter Property="HorizontalAlignment" Value="Left"/>
+                                            <Setter Property="Background" Value="{DynamicResource CardBrush}"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsUser}" Value="True">
+                                                    <Setter Property="HorizontalAlignment" Value="Right"/><Setter Property="Background" Value="{DynamicResource AccentSoftBrush}"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding IsTool}" Value="True">
+                                                    <Setter Property="Background" Value="Transparent"/><Setter Property="Padding" Value="4,0"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
+                                    <TextBlock Text="{Binding Text}" TextWrapping="Wrap" TextTrimming="None"/>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock Text="{Binding Status}" Style="{StaticResource Muted}" FontSize="12" Margin="4,2" Visibility="{Binding Busy, Converter={StaticResource BoolVis}}"/>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- Hızlı eylemler -->
+            <WrapPanel Grid.Row="2" Margin="0,8,0,8" Visibility="{Binding HasKey, Converter={StaticResource BoolVis}}">
+                <Button Style="{StaticResource OutlineButton}" Padding="10,6" Margin="0,0,6,6" Command="{Binding QuickCommand}" CommandParameter="Bilgisayarımdaki oyunları listele ve en çok yer kaplayanları göster."><TextBlock Text="🎮 Oyunları Yönet" FontSize="12"/></Button>
+                <Button Style="{StaticResource OutlineButton}" Padding="10,6" Margin="0,0,6,6" Command="{Binding QuickCommand}" CommandParameter="Depolama analizi yap: disk doluluğu, en büyük oyunlar ve en büyük dosyalar."><TextBlock Text="💾 Depolama Analizi" FontSize="12"/></Button>
+                <Button Style="{StaticResource OutlineButton}" Padding="10,6" Margin="0,0,6,6" Command="{Binding QuickCommand}" CommandParameter="Son eklenen kurulum dosyalarını ve aynı projenin birden fazla sürümü olan dosyaları bul."><TextBlock Text="🔎 Dosya Bul" FontSize="12"/></Button>
+                <Button Style="{StaticResource OutlineButton}" Padding="10,6" Margin="0,0,6,6" Command="{Binding QuickCommand}" CommandParameter="Yüklü uygulamaları kategorilere göre özetle."><TextBlock Text="▣ Uygulamalar" FontSize="12"/></Button>
+                <Button Style="{StaticResource OutlineButton}" Padding="10,6" Margin="0,0,6,6" Command="{Binding QuickCommand}" CommandParameter="Belgelerimi, görsellerimi ve kurulum dosyalarımı sanal gruplara ayır (dosyaları taşıma)."><TextBlock Text="🗂 Düzenle" FontSize="12"/></Button>
+            </WrapPanel>
+
+            <!-- Giriş -->
+            <Border Grid.Row="3" Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource BorderBrushSoft}" BorderThickness="1" CornerRadius="14" Padding="12,4,6,4"
+                    Visibility="{Binding HasKey, Converter={StaticResource BoolVis}}">
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                    <TextBox x:Name="InputBox" Style="{StaticResource PlainTextBox}" Text="{Binding Input, UpdateSourceTrigger=PropertyChanged}" FontSize="13" MinHeight="34" MaxHeight="90" TextWrapping="Wrap" AcceptsReturn="False" PreviewKeyDown="Input_Key" VerticalContentAlignment="Center"/>
+                    <TextBlock Text="Bir şey sor, bilgisayarında işlem yap…" IsHitTestVisible="False" FontSize="13" VerticalAlignment="Center" Margin="2,0,0,0">
+                        <TextBlock.Style><Style TargetType="TextBlock" BasedOn="{StaticResource Muted}"><Setter Property="Visibility" Value="Collapsed"/>
+                            <Style.Triggers><DataTrigger Binding="{Binding Input}" Value=""><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></TextBlock.Style>
+                    </TextBlock>
+                    <Button Grid.Column="1" Style="{StaticResource IconButton}" Command="{Binding SendCommand}" ToolTip="Gönder (Enter)" Foreground="{DynamicResource AccentBrush}">
+                        <TextBlock Style="{StaticResource Glyph}" Text="&#xE725;" FontSize="16" Foreground="{DynamicResource AccentBrush}"/>
+                    </Button>
+                </Grid>
+            </Border>
+        </Grid>
+    </Border>
+</UserControl>

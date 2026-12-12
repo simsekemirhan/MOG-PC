@@ -1,0 +1,24 @@
+<Window x:Class="MOG.Views.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="MOG Ayarları" Width="960" Height="680" MinWidth="760" MinHeight="520" WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource PanelSolidBrush}" Foreground="{DynamicResource TextBrush}" UseLayoutRounding="True" FontFamily="Segoe UI Variable Text, Segoe UI">
+    <Grid>
+        <Grid.ColumnDefinitions><ColumnDefinition Width="210"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+        <Border Background="{DynamicResource BgBrush}" Padding="12,18">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="8,0,0,18">
+                    <Border Width="30" Height="30" CornerRadius="9">
+                        <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#5B8CFF" Offset="0"/><GradientStop Color="#8B6CFF" Offset="1"/></LinearGradientBrush></Border.Background>
+                        <TextBlock Text="M" FontWeight="Bold" FontSize="16" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <TextBlock Text="Ayarlar" FontSize="17" FontWeight="SemiBold" VerticalAlignment="Center" Margin="10,0,0,0"/>
+                </StackPanel>
+                <StackPanel x:Name="NavPanel"/>
+            </DockPanel>
+        </Border>
+        <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto">
+            <StackPanel x:Name="Content" Margin="32,26,32,32"/>
+        </ScrollViewer>
+    </Grid>
+</Window>
