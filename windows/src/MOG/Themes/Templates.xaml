@@ -34,7 +34,7 @@
                     </Grid>
                 </Border>
                 <TextBlock Text="{Binding Source}" FontSize="10" Margin="2,5,2,0" TextAlignment="Center">
-                    <TextBlock.Foreground><StaticResource ResourceKey="MutedBrush"/></TextBlock.Foreground>
+                    <TextBlock.Foreground><DynamicResource ResourceKey="MutedBrush"/></TextBlock.Foreground>
                 </TextBlock>
             </StackPanel>
         </Border>
